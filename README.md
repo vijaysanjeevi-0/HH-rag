@@ -116,7 +116,8 @@ backend/
 ├── llm.py         # Groq client, strict-JSON grounded generation
 ├── guardrails.py  # Unsafe-input blocklist, off-topic gate, grounding checks
 ├── build_index.py # Rebuilds local indexes from MSMARCO-XI parquet (optional, when DB_SOURCE is empty)
-├── .env           # Gitignored — API keys + HF_TOKEN (for HF DB download)
+├── .env           # Gitignored — API keys + HF_TOKEN (for HF DB download); see .env.example
+├── .env.example   # Committed template — copy to .env and fill in
 └── index/         # Committed artifacts: 3 strategies x (embeddings + chunks) ~8 MB
 ```
 
