@@ -1,4 +1,3 @@
-import asyncio
 import json
 import os
 import time
@@ -7,8 +6,12 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
-from fastapi import FastAPI, File, Form, UploadFile
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 import config
 import pipeline
@@ -63,10 +66,10 @@ async def query(
     guardrails: bool = Form(default=True),
 ):
     if not state["ready"]:
-        return {"error": "Index still loading, retry shortly"}, 503
+        raise HTTPException(status_code=503, detail="Index still loading, retry shortly")
     audio_bytes = await file.read() if file else None
     if audio_bytes is None and not text:
-        return {"error": "Provide either an audio file or text"}, 400
+        raise HTTPException(status_code=400, detail="Provide either an audio file or text")
     try:
         result = await pipeline.run_query(
             indexes=state["indexes"],
@@ -79,14 +82,14 @@ async def query(
         )
         return result
     except Exception as err:
-        return {"error": str(err)}
+        raise HTTPException(status_code=500, detail=str(err))
 
 
 @app.get("/benchmark")
 async def benchmark(n: int = 30):
     bench_path = os.path.join(config.INDEX_DIR, "benchmark.jsonl")
     if not os.path.exists(bench_path):
-        return {"error": "benchmark.jsonl not found"}
+        raise HTTPException(status_code=404, detail="benchmark.jsonl not found (only in local-index mode)")
     with open(bench_path, "r", encoding="utf-8") as f:
         queries = [json.loads(line)["query"] for line in f][:max(1, min(n, 100))]
 
@@ -107,3 +110,18 @@ async def benchmark(n: int = 30):
         "wall_clock_avg_ms": wall_ms,
         "percentiles": {k: _percentiles(v) for k, v in legs.items()},
     }
+
+
+# Serve the static frontend last: a mount at "/" catches everything not matched
+# above, so API routes must be declared first or the mount shadows them.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent
+index_file = FRONTEND_DIR / "index.html"
+
+@app.get("/", include_in_schema=False)
+async def root():
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    return {"error": "Frontend not found in repo root"}
+
+if index_file.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

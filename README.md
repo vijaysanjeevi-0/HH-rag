@@ -23,8 +23,7 @@ Speak a question -> the pipeline transcribes it, retrieves relevant context from
 
 | Layer     | Tech                                  |
 | --------- | ------------------------------------- |
-| Frontend  | React 18, Vite 5, Tailwind CSS 3      |
-| Icons     | lucide-react                          |
+| Frontend  | Plain HTML/CSS/JS, no build step      |
 | Backend   | FastAPI, fastembed embeddings, Groq LLM — deployed on Render |
 | Dataset   | ai4bharat/MSMARCO-XI                  |
 
@@ -80,12 +79,12 @@ cold-start penalty).
 
 ## Getting started
 
-Prereqs: Node 18+, npm 9+ (frontend). Python 3.12+ (backend).
+Prereqs: Python 3.12+ (backend). No Node / npm needed — the frontend is plain static files.
 
 ```bash
-# Frontend
-npm install
-npm run dev            # http://localhost:5173
+# Frontend: static files at repo root (index.html + js/ + css/)
+# Serve them from the same origin as the backend (fetch paths are relative),
+# e.g. uvicorn app:app --port 8000 in backend/ and mount index.html at root.
 ```
 
 ```bash
@@ -95,31 +94,45 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 SARVAM_API_KEY=... GROQ_API_KEY=... .venv/bin/python -m uvicorn app:app --port 8000
 ```
 
-To point the app at your own backend:
-
-```bash
-echo "VITE_API_ENDPOINT=https://your-backend.example.com/api/v1/query" > .env
-```
+To point the app at your own backend, the frontend must be served from the
+backend's origin (all fetch paths are relative). There is no `.env` anymore —
+the React/Vite toolchain was replaced by static files.
 
 ## Project structure
 
 ```
-src/
-├── App.jsx        # Full voice pipeline UI: capture, config, transcript, answers, latency stats
-├── main.jsx       # React entry point
-└── index.css      # Tailwind directives
+index.html      # Voice pipeline UI: capture, config, transcript, answers, latency stats
+js/             # app.js (pipeline UI + fetch calls), tailwind.js (class helper, no build)
+css/style.css   # Themes, trace and stat-card styles
 backend/
-├── app.py         # FastAPI: POST /api/v1/query, GET /health, GET /benchmark
+├── app.py         # FastAPI: POST /api/v1/query, GET /health, GET /benchmark; serves the static frontend
+├── config.py      # All knobs incl. DB_SOURCE — the single value that swaps the data source
 ├── pipeline.py    # Harness: orchestration, retries, per-leg timings, error recovery
 ├── chunking.py    # The three chunking strategies
-├── indexer.py     # In-memory vector search over pre-built indexes
+├── indexer.py     # In-memory vector search over pre-built indexes (used when DB_SOURCE is empty)
+├── db_index.py    # Swappable SQLite data source (FTS5 + vectors) queried from DB_SOURCE
 ├── embedder.py    # Query embedding (fastembed local, CPU ONNX)
 ├── stt.py         # Sarvam / ElevenLabs / Groq Whisper clients
 ├── llm.py         # Groq client, strict-JSON grounded generation
 ├── guardrails.py  # Unsafe-input blocklist, off-topic gate, grounding checks
-├── build_index.py # Rebuilds indexes from MSMARCO-XI parquet
+├── build_index.py # Rebuilds local indexes from MSMARCO-XI parquet (optional, when DB_SOURCE is empty)
+├── .env           # Gitignored — API keys + HF_TOKEN (for HF DB download)
 └── index/         # Committed artifacts: 3 strategies x (embeddings + chunks) ~8 MB
 ```
+
+## Swapping the data source
+
+`backend/config.py` → `DB_SOURCE` is the only value that changes when you point the
+app at a different corpus. Set it to a local SQLite path or a Hugging Face
+dataset-file URL (`https://huggingface.co/datasets/<org>/<repo>/resolve/main/<file>.db`).
+HF downloads are cached once under `backend/data/` (gitignored) and use `HF_TOKEN`
+from `.env` when set.
+
+The DB must be a SQLite file with a table whose rows carry the text and, optionally,
+a float32 embedding BLOB and an FTS5 table for lexical pre-filtering. The expected
+table/column names are the `DB_*` constants in `config.py` — set those to your
+DB's actual names (empty string = that column/table is absent and the adapter
+skips it). Everything downstream (pipeline, guardrails, LLM, frontend) is unchanged.
 
 ## Status
 

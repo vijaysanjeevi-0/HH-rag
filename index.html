@@ -1,13 +1,302 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/palm.svg" />
-    <title>RAGI - Voice RAG — Hacker House Goa</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#12100E">
+    <title>RAGi · Voice RAG | HHGoa 2026</title>
+    <link id="favicon" rel="icon" type="image/svg+xml" href="">
+    <script src="js/tailwind.js"></script>
+    <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body data-theme="build">
+
+<div id="appRoot" class="min-h-screen xl:h-screen font-sans selection:bg-orange-500/30 flex flex-col items-center justify-between p-3 sm:p-6 md:p-8 relative overflow-hidden transition-colors duration-500">
+
+    <div class="orb o1" aria-hidden="true"></div>
+    <div class="orb o2" aria-hidden="true"></div>
+    <div class="orb o3" aria-hidden="true"></div>
+    <div class="orb o4" aria-hidden="true"></div>
+    <div class="orb o5" aria-hidden="true"></div>
+
+    <div class="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1680px] space-y-4 sm:space-y-6 relative z-10 flex flex-col flex-1 min-h-0">
+
+        <header class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3.5 py-3.5 px-4 sm:px-6 backdrop-blur-2xl rounded-2xl transition-colors duration-300 hdr"
+                style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+            <div class="flex items-center gap-3.5">
+                <div class="logo-grad w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="text-slate-950"><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm font-semibold tracking-tight flex items-center gap-2" style="color:var(--text-main)">
+                        RAGi
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-md chip-a">Task 2</span>
+                    </h1>
+                    <p class="text-[11px] font-mono mt-0.5 flex items-center gap-1.5" style="color:var(--text-muted)">
+                        Hacker House Goa
+                        <span class="opacity-40">&bull;</span>
+                        <a href="https://huggingface.co/datasets/ai4bharat/MSMARCO-XI" target="_blank" rel="noopener noreferrer" class="hf-link">MSMARCO-XI</a>
+                        <span class="opacity-40">&bull;</span>
+                        <span id="healthDocs">loading&hellip;</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 min-w-0" style="border-color:var(--card-border)">
+                <div class="flex items-center gap-1 p-1 rounded-xl" style="background-color:rgba(0,0,0,0.2);border-color:var(--card-border);border-width:1px">
+                    <button type="button" data-theme-btn="build" class="tt-btn px-2.5 py-1 text-[11px] font-mono rounded-lg transition-all" title="heads down. ship or ship">Dawn</button>
+                    <button type="button" data-theme-btn="launch" class="tt-btn px-2.5 py-1 text-[11px] font-mono rounded-lg transition-all" title="the world watches">Dusk</button>
+                </div>
+
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md" style="background-color:rgba(0,0,0,0.15);border-color:var(--card-border);border-width:1px">
+                    <span class="w-2 h-2 rounded-full" id="stateDot"></span>
+                    <span class="capitalize font-mono text-[11px]" id="stateLabel" style="color:var(--text-main)">idle</span>
+                </div>
+
+                <div class="relative w-full sm:w-auto">
+                    <select id="providerSelect" class="w-full sm:w-auto appearance-none text-xs font-medium px-3 py-1.5 pr-8 rounded-xl outline-none transition-all cursor-pointer disabled:opacity-50"
+                            style="background-color:rgba(0,0,0,0.2);border-color:var(--card-border);border-width:1px;color:var(--text-main)">
+                        <option value="sarvam">Sarvam AI (primary)</option>
+                        <option value="elevenlabs">ElevenLabs Scribe</option>
+                    </select>
+                    <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color:var(--text-muted)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+            </div>
+        </header>
+
+        <div id="errorBanner" class="hidden bg-rose-500/10 border border-rose-500/20 text-rose-300 px-4 py-3 rounded-2xl text-xs flex items-center gap-3 backdrop-blur-xl" role="alert">
+            <svg class="shrink-0 text-rose-400" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span id="errorMsg"></span>
+        </div>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 flex-1 min-h-0 xl:overflow-hidden">
+
+            <aside class="hidden xl:flex xl:col-span-3 flex-col gap-4 sm:gap-6 min-h-0">
+                <section class="backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300 h-full flex flex-col"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="px-5 py-3 flex justify-between items-center shrink-0" style="border-bottom-color:var(--card-border);border-bottom-width:1px;background-color:rgba(255,255,255,0.01)">
+                        <div class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                            Query History
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded count-chip" id="histCountTop">0/20</span>
+                        </div>
+                        <button type="button" id="clearHistoryTop" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-md transition-opacity hover:opacity-70 clear-btn">Clear</button>
+                    </div>
+                    <div id="historyListTop" class="p-4 space-y-2 overflow-y-auto flex-1 min-h-[240px]"></div>
+                </section>
+            </aside>
+
+            <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 sm:gap-6 xl:overflow-y-auto xl:min-h-0">
+
+                <div class="capture-card backdrop-blur-2xl rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden transition-colors duration-300"
+                     style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="text-xs uppercase tracking-wider font-medium flex items-center gap-2" style="color:var(--text-muted)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>
+                            Neural Audio Capture
+                        </div>
+                        <div class="text-[10px] font-mono px-2 py-0.5 rounded-md chip-a">Opus / WebM</div>
+                    </div>
+
+                    <div class="flex justify-center items-center py-6 relative">
+                        <div id="pingRing" class="ping-ring absolute m-auto w-36 h-36 rounded-full animate-ping hidden"></div>
+                        <button type="button" id="micBtn" aria-label="Record voice query"
+                                class="mic-orb group relative z-10 w-28 h-28 rounded-full flex items-center justify-center transition-all duration-300 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                style="border-color:var(--card-border);border-width:1px;color:var(--accent)">
+                            <svg id="icMic" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-300 group-hover:scale-110"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                            <svg id="icStop" hidden xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fill-current animate-pulse"><rect width="14" height="14" x="3" y="3" rx="2"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <div class="text-xs font-mono h-5" id="stateHint" style="color:var(--text-muted)">Click microphone orb to stream voice query</div>
+
+                        <form id="textQueryForm" class="mt-3 flex items-center gap-2">
+                            <input type="text" id="textInput" placeholder="or type a question&hellip;" autocomplete="off" enterkeyhint="send"
+                                   class="flex-1 min-w-0 text-xs font-mono px-3 py-2 rounded-xl outline-none transition-all focus:opacity-90 disabled:opacity-50"
+                                   style="background-color:rgba(0,0,0,0.2);border-color:var(--card-border);border-width:1px;color:var(--text-main)">
+                            <button type="submit" id="textSubmit" disabled aria-label="Send text query"
+                                    class="chip-a shrink-0 px-2.5 py-2 rounded-lg transition-all hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </button>
+                        </form>
+
+                        <input type="file" id="fileInput" accept=".webm,.wav,.mp3,.m4a,.mp4,.ogg,.flac,audio/*" hidden>
+                        <div class="mt-3 pt-3 flex items-center justify-center gap-2.5 flex-wrap" style="border-top-color:var(--card-border);border-top-width:1px">
+                            <button type="button" id="uploadBtn"
+                                    class="chip-a text-[10px] font-mono px-2.5 py-1 rounded-lg transition-all hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Upload audio file
+                            </button>
+                            <span class="text-[9px] font-mono" style="color:var(--text-muted)">wav &middot; mp3 &middot; m4a &middot; ogg &middot; webm &middot; max 5MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="backdrop-blur-2xl rounded-3xl p-5 space-y-4 transition-colors duration-300"
+                     style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="flex items-center justify-between pb-3" style="border-bottom-color:var(--card-border);border-bottom-width:1px">
+                        <span class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+                            Retrieval Configuration
+                        </span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-md chip-a" id="strategyChip">hybrid-semantic</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="strategySelect" class="text-[10px] uppercase tracking-wider font-mono block mb-1.5" style="color:var(--text-muted)">Chunking Strategy</label>
+                            <select id="strategySelect"
+                                    class="w-full text-xs font-medium px-3 py-2 rounded-xl outline-none transition-all cursor-pointer"
+                                    style="background-color:rgba(0,0,0,0.2);border-color:var(--card-border);border-width:1px;color:var(--text-main)">
+                                <option value="hybrid-semantic">Hybrid-Semantic</option>
+                                <option value="hierarchical">Hierarchical Parent-Child</option>
+                                <option value="metadata-aware">Metadata-Aware Contextual</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <div class="flex items-center gap-2">
+                                <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span class="text-xs" style="color:var(--text-main)">Grounding Filter</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded font-mono chip-a">ALWAYS ON</span>
+                            </div>
+                            <svg style="color:var(--accent);opacity:0.6" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="lg:col-span-7 xl:col-span-5 flex flex-col gap-4 sm:gap-6 xl:overflow-y-auto xl:min-h-0">
+
+                <div class="backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300"
+                     style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="px-5 py-3 flex justify-between items-center" style="border-bottom-color:var(--card-border);border-bottom-width:1px;background-color:rgba(255,255,255,0.01)">
+                        <div class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            STT Transcript
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="replayChip" class="hidden text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-md" style="background-color:rgba(0,0,0,0.25);color:var(--text-muted)">replay</span>
+                            <span class="text-[10px] font-mono capitalize" id="engineLabel" style="color:var(--text-muted)">sarvam engine</span>
+                        </div>
+                    </div>
+                    <div id="transcriptBody" class="p-5 text-xs sm:text-sm leading-relaxed min-h-[75px] flex items-center" style="color:var(--text-main)">
+                        <span class="italic font-light" style="color:var(--text-muted)">Transcribed voice query will appear here&hellip;</span>
+                    </div>
+                </div>
+
+                <div class="ans-card backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300"
+                     style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="px-5 py-3 flex justify-between items-center" style="border-bottom-color:var(--card-border);border-bottom-width:1px;background-color:rgba(255,255,255,0.01)">
+                        <div class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                            Synthesized RAG Response
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-md capitalize chip-a" id="answerStrategyChip">semantic</span>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-md chip-a hidden sm:inline">Guardrails</span>
+                        </div>
+                    </div>
+                    <div id="answerBody" class="p-5 text-xs sm:text-sm leading-relaxed min-h-[110px] flex items-center" style="color:var(--text-main)">
+                        <span class="italic font-light" style="color:var(--text-muted)">Synthesized response will appear here&hellip;</span>
+                    </div>
+                </div>
+
+                <div class="backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300"
+                     style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="px-5 py-3 flex justify-between items-center" style="border-bottom-color:var(--card-border);border-bottom-width:1px;background-color:rgba(255,255,255,0.01)">
+                        <div class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            Pipeline Trace
+                        </div>
+                        <span class="text-[10px] font-mono" id="traceStatus" style="color:var(--text-muted)">per-leg telemetry</span>
+                    </div>
+                    <div id="traceBody" class="px-5 py-4">
+                        <span class="italic font-light text-xs" style="color:var(--text-muted)">Run a query to see where the time goes&hellip;</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">Net E2E</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statE2E" class="stat-pop inline-block text-xl font-semibold tracking-tight" style="color:var(--accent)">--</span>
+                            <span class="text-[10px] font-mono" style="color:var(--text-muted)">ms</span>
+                        </div>
+                    </div>
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">P50 Latency</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statP50" class="stat-pop inline-block text-lg font-medium" style="color:var(--text-main)">--</span>
+                            <span class="text-[10px] font-mono" style="color:var(--text-muted)">ms</span>
+                        </div>
+                    </div>
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">P70 Latency</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statP70" class="stat-pop inline-block text-lg font-medium" style="color:var(--text-main)">--</span>
+                            <span class="text-[10px] font-mono" style="color:var(--text-muted)">ms</span>
+                        </div>
+                    </div>
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">P100 Latency</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statP100" class="stat-pop inline-block text-lg font-medium" style="color:var(--text-main)">--</span>
+                            <span class="text-[10px] font-mono" style="color:var(--text-muted)">ms</span>
+                        </div>
+                    </div>
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">Total Runs</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statRuns" class="text-lg font-medium" style="color:var(--text-main)">0</span>
+                        </div>
+                    </div>
+                    <div class="backdrop-blur-xl rounded-2xl p-3.5 flex flex-col justify-between transition-colors duration-300 stat"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                        <div class="text-[10px] uppercase tracking-wider font-mono" style="color:var(--text-muted)">RAG Core</div>
+                        <div class="flex items-baseline gap-1 mt-2">
+                            <span id="statCore" class="stat-pop inline-block text-xl font-semibold tracking-tight" style="color:var(--accent)">--</span>
+                            <span class="text-[10px] font-mono" style="color:var(--text-muted)">ms</span>
+                        </div>
+                        <div class="text-[8px] font-mono mt-1" style="color:var(--text-muted)">guard + retrieve + harness embed + retrieve &middot; target &lt;200msmiddot; target &lt;200ms</div>
+                    </div>
+                </div>
+
+                <section class="backdrop-blur-2xl rounded-3xl overflow-hidden transition-colors duration-300 history-inline xl:hidden"
+                         style="background-color:var(--card-bg);border-color:var(--card-border);border-width:1px">
+                    <div class="px-5 py-3 flex justify-between items-center shrink-0" style="border-bottom-color:var(--card-border);border-bottom-width:1px;background-color:rgba(255,255,255,0.01)">
+                        <div class="text-xs font-medium flex items-center gap-2" style="color:var(--text-main)">
+                            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                            Query History
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded count-chip" id="histCountInline">0/20</span>
+                        </div>
+                        <button type="button" id="clearHistoryInline" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-md transition-opacity hover:opacity-70 clear-btn">Clear</button>
+                    </div>
+                    <div id="historyListInline" class="p-4 space-y-2 overflow-y-auto max-h-[280px]"></div>
+                </section>
+
+            </section>
+        </main>
+
+    </div>
+
+    <footer class="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1680px] pt-4 sm:pt-6 flex flex-col sm:flex-row items-center justify-between text-xs gap-3 relative z-10"
+            style="border-top-color:var(--card-border);border-top-width:1px;color:var(--text-muted)">
+        <div class="flex items-center gap-2 font-mono">
+            <svg style="color:var(--accent)" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Retrieval SLA: &lt; 200ms &bull; E2E reported per query
+        </div>
+        <span class="font-medium font-mono" style="color:var(--accent)">#RAGInGoa</span>
+    </footer>
+
+</div>
+
+<script src="js/app.js?v=4"></script>
+</body>
 </html>

@@ -15,7 +15,7 @@ class VectorIndex:
         self.matrix /= norms
         self.chunks = chunks
 
-    def search(self, query_vec, k):
+    def search(self, query_vec, k, text=None):
         scores = self.matrix @ query_vec
         k = min(k, scores.shape[0])
         top = np.argpartition(-scores, k - 1)[:k]
@@ -38,6 +38,11 @@ class VectorIndex:
 
 
 def load_index(strategy, index_dir=None, embedder=None):
+    # Swappable source: when DB_SOURCE is configured, back retrieval on that
+    # SQLite DB (FTS5 + vectors) instead of the local .npz/.jsonl files.
+    if config.DB_SOURCE:
+        import db_index
+        return db_index.load_db_index(strategy, config.DB_SOURCE)
     index_dir = index_dir or config.INDEX_DIR
     emb_path = os.path.join(index_dir, f"{strategy}.npz")
     meta_path = os.path.join(index_dir, f"{strategy}.chunks.jsonl")

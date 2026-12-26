@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hh-rag
+    env: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SARVAM_API_KEY
+        value: <your-sarvam-api-key>
+      - key: PYTHON_VERSION
+        value: "3.12"

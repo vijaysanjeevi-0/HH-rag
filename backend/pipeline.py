@@ -30,9 +30,12 @@ async def run_query(indexes, embedder, audio_bytes=None, text=None, stt_provider
         raise RuntimeError(f"Index not loaded for strategy: {chunking_strategy}")
 
     t = time.perf_counter()
-    hits = index.search(qvec, config.TOP_K)
+    hits = index.search(qvec, config.TOP_K, text)
     contexts = index.texts_for(hits)
     timings["retrieve_ms"] = round((time.perf_counter() - t) * 1000)
+
+    if not hits:
+        return _refusal(text, "no_relevant_context", timings, t0, contexts=contexts)
 
     if use_guardrails:
         ok, reason = guardrails.check_off_topic(hits[0][1])
@@ -67,6 +70,8 @@ async def run_query(indexes, embedder, audio_bytes=None, text=None, stt_provider
 
 
 def _refusal(transcript, reason, timings, t0, contexts=None):
+    for leg in ("stt_ms", "embed_ms", "retrieve_ms", "generate_ms"):
+        timings.setdefault(leg, 0)
     timings["total_ms"] = round((time.perf_counter() - t0) * 1000)
     return {
         "transcript": transcript,
