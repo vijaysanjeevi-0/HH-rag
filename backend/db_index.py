@@ -122,7 +122,9 @@ class DbIndex:
                 [(float(sc[i]), int(batch[i][0])) for i in cand] + best,
                 reverse=True,
             )[:k]
-        return best
+        # kept as (score, rowid) for the sort; return (rowid, score) to match
+        # _score_rows and the pipeline/guardrails/texts_for that consume hits.
+        return [(rid, s) for s, rid in best]
 
     def texts_for(self, hits, expand_parents=True):
         if not hits:
