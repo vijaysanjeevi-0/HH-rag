@@ -100,8 +100,11 @@ class DbIndex:
             top = np.argpartition(-sc, min(k, len(rows)) - 1)[:k]
             top = top[np.argsort(-sc[top])]
             return [(int(rows[i][0]), float(sc[i])) for i in top]
-        # FTS-only (no vector column): rows come back in BM25 order, score by position.
-        return [(int(r[0]), 1.0 / (i + 1)) for i, r in enumerate(rows[:k])]
+        # FTS-only (no vector column): score by BM25 rank — that is the order the
+        # FTS candidate list (rowids) came back, NOT the order a WHERE rowid IN(...)
+        # scan returns rows, so keep the candidate order explicitly.
+        present = {r[0] for r in rows}
+        return [(int(rid), 1.0 / (i + 1)) for i, rid in enumerate(rowids[:k]) if rid in present]
 
     def _full_scan_topk(self, q, k):
         """Memory-safe brute force over the whole vector table, used only when the DB

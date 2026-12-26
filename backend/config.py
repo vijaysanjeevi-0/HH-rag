@@ -29,14 +29,24 @@ DB_SOURCE = os.getenv(
     "DB_SOURCE",
     "https://huggingface.co/datasets/0w0-v/tamil-full-db/resolve/main/tamil_full.db",
 )
-# DB schema knobs — set these to your DB's actual names; "" = that column/table
-# is absent and the adapter skips it (pid falls back to rowid, FTS to off).
-DB_TABLE = os.getenv("DB_TABLE", "documents")
+# DB schema knobs — defaults match the shipped DB_SOURCE (tamil_full.db).
+# Set any of these to fit a different corpus; "" = that column/table is absent
+# and the adapter skips it (pid falls back to rowid, FTS/vector fall back to off).
+#
+# tamil_full.db real layout:
+#   passages(passage_pk, text_hash, text)      <- main corpus table
+#   passage_fts                                 <- FTS5, external-content, rowids == passages
+#   passage_vec_base(id, vector BLOB) + passage_vec idx  <- vectors, SEPARATE table
+DB_TABLE = os.getenv("DB_TABLE", "passages")
 DB_TEXT_COL = os.getenv("DB_TEXT_COL", "text")
-DB_VEC_COL = os.getenv("DB_VEC_COL", "embedding")  # BLOB, little-endian float32
-DB_PID_COL = os.getenv("DB_PID_COL", "")
+# Vectors in this corpus sit in a separate parallel-table index (passage_vec_base),
+# not a column on passages, so the column-based adapter leaves this empty and
+# relies on the fast FTS5 pre-filter path instead. Set this if your corpus stores
+# the vector as a BLOB column on DB_TABLE.
+DB_VEC_COL = os.getenv("DB_VEC_COL", "")
+DB_PID_COL = os.getenv("DB_PID_COL", "passage_pk")
 DB_POS_COL = os.getenv("DB_POS_COL", "")
-DB_FTS_TABLE = os.getenv("DB_FTS_TABLE", "")  # FTS5 table with matching rowids
+DB_FTS_TABLE = os.getenv("DB_FTS_TABLE", "passage_fts")  # FTS5 table with matching rowids
 
 HF_TOKEN = os.getenv("HF_TOKEN", "")
 

@@ -131,9 +131,11 @@ from `.env` when set.
 
 The DB must be a SQLite file with a table whose rows carry the text and, optionally,
 a float32 embedding BLOB and an FTS5 table for lexical pre-filtering. The expected
-table/column names are the `DB_*` constants in `config.py` — set those to your
-DB's actual names (empty string = that column/table is absent and the adapter
-skips it). Everything downstream (pipeline, guardrails, LLM, frontend) is unchanged.
+table/column names are the `DB_*` constants in `config.py` — the defaults already
+match the shipped corpus (`passages`, `text`, `passage_fts`), so it works with no
+extra setup; set those to your DB's actual names when you swap corpora (empty
+string = that column/table is absent and the adapter skips it). Everything
+downstream (pipeline, guardrails, LLM, frontend) is unchanged.
 
 ## Status
 
